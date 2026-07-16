@@ -1,4 +1,4 @@
-import { BellRing, Building2, CandlestickChart, Languages, LayoutDashboard, MessageSquare, Scale, Wallet } from "lucide-react";
+import { BellRing, Building2, CandlestickChart, Languages, LayoutDashboard, MessageSquare, PieChart, Scale, Wallet } from "lucide-react";
 import { useLang } from "../../i18n/LanguageContext";
 
 // The Thuraya mark — a seven-star cluster echoing the Pleiades constellation.
@@ -32,6 +32,7 @@ const NAV_TABS = [
   { id: "overview", icon: LayoutDashboard },
   { id: "chat", icon: MessageSquare },
   { id: "treasury", icon: Wallet },
+  { id: "portfolio", icon: PieChart },
   { id: "fx", icon: CandlestickChart },
   { id: "regulatory", icon: Scale },
   { id: "alerts", icon: BellRing },
