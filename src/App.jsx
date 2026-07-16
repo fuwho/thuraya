@@ -4,6 +4,7 @@ import Navbar from "./components/layout/Navbar";
 import TickerBar from "./components/layout/TickerBar";
 import Overview from "./components/dashboard/Overview";
 import AiChat from "./components/chat/AiChat";
+import Treasury from "./components/treasury/Treasury";
 import FxSignals from "./components/fx/FxSignals";
 import RegPulse from "./components/regulatory/RegPulse";
 import AlertsReports from "./components/alerts/AlertsReports";
@@ -12,6 +13,7 @@ import CompanyProfile from "./components/profile/CompanyProfile";
 const VIEWS = {
   overview: Overview,
   chat: AiChat,
+  treasury: Treasury,
   fx: FxSignals,
   regulatory: RegPulse,
   alerts: AlertsReports,
