@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { runChat } from "./api/_lib/chat.js";
+import { getMarket } from "./api/_lib/market.js";
 
 // Read a JSON request body off a Node http request.
 function readJson(req) {
@@ -42,6 +43,17 @@ function apiDevPlugin(env) {
         } catch (err) {
           res.statusCode = 500;
           res.end(JSON.stringify({ error: err?.message || "Chat failed" }));
+        }
+      });
+
+      server.middlewares.use("/api/market", async (req, res, next) => {
+        if (req.method !== "GET") return next();
+        res.setHeader("Content-Type", "application/json");
+        try {
+          const data = await getMarket(env.FINNHUB_API_KEY || env.MARKET_DATA_API_KEY);
+          res.end(JSON.stringify(data));
+        } catch (err) {
+          res.end(JSON.stringify({ usdPer: {}, source: "static", error: err?.message }));
         }
       });
     },

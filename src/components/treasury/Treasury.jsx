@@ -16,6 +16,7 @@ import { fmtMoney, fxVol, toBase } from "../../lib/fx";
 import { getProfile } from "../../lib/store";
 import { getTreasury, resetTreasury, saveTreasury, uid } from "../../lib/treasury";
 import Badge from "../shared/Badge";
+import RatesBadge from "../shared/RatesBadge";
 import SectionHeader from "../shared/SectionHeader";
 import RiskHeatmap from "./RiskHeatmap";
 
@@ -124,6 +125,8 @@ export default function Treasury() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionHeader title={t("treasury.title")} subtitle={t("treasury.subtitle")} />
+        <div className="flex items-center gap-2">
+        <RatesBadge />
         <button
           onClick={() => commit(resetTreasury())}
           className="chip border-slate-200 bg-slate-100 text-slate-600 hover:text-amber-600"
@@ -131,6 +134,7 @@ export default function Treasury() {
           <RotateCcw size={13} />
           {t("treasury.reset")}
         </button>
+        </div>
       </div>
 
       {/* KPIs */}

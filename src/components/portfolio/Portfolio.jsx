@@ -6,6 +6,7 @@ import { getProfile } from "../../lib/store";
 import { CLASS_META, CLASS_ORDER, classMeta, getHoldings, resetHoldings, saveHoldings, uid } from "../../lib/portfolio";
 import { makeSeries } from "../../data/mockData";
 import AreaChart from "../shared/AreaChart";
+import RatesBadge from "../shared/RatesBadge";
 import SectionHeader from "../shared/SectionHeader";
 import AllocationDonut from "./AllocationDonut";
 
@@ -116,10 +117,13 @@ export default function Portfolio() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionHeader title={t("portfolio.title")} subtitle={t("portfolio.subtitle")} />
-        <button onClick={() => commit(resetHoldings())} className="chip border-slate-200 bg-slate-100 text-slate-600 hover:text-amber-600">
-          <RotateCcw size={13} />
-          {t("portfolio.reset")}
-        </button>
+        <div className="flex items-center gap-2">
+          <RatesBadge />
+          <button onClick={() => commit(resetHoldings())} className="chip border-slate-200 bg-slate-100 text-slate-600 hover:text-amber-600">
+            <RotateCcw size={13} />
+            {t("portfolio.reset")}
+          </button>
+        </div>
       </div>
 
       {/* KPIs */}

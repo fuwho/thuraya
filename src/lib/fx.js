@@ -1,8 +1,9 @@
-// FX rates, volatility, and liquidity — static seed values.
-// Seam: replace USD_PER with live Finnhub/market-data rates later; the rest of
-// the app calls rate()/toBase()/fmtMoney() and won't change.
+// FX rates, volatility, and liquidity.
+// USD_PER = USD value of 1 unit. Starts on a static table and is overwritten
+// in place by loadLiveRates() (from /api/market) at startup — so rate()/toBase()
+// pick up live values with zero changes elsewhere.
 
-// USD value of 1 unit of each currency.
+// USD value of 1 unit of each currency (static fallback).
 export const USD_PER = {
   USD: 1,
   AED: 0.2723, // pegged ~3.6725/USD
@@ -13,6 +14,28 @@ export const USD_PER = {
   CNY: 0.138,
   KWD: 3.25,
 };
+
+let RATES_SOURCE = "static";
+export const getRatesSource = () => RATES_SOURCE;
+
+// Fetch live rates once and merge them over the static table (in place).
+// Never throws — on any failure the static table stays in use.
+export async function loadLiveRates() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    const res = await fetch("/api/market", { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.usdPer && typeof data.usdPer === "object") {
+      Object.assign(USD_PER, data.usdPer);
+    }
+    if (data?.source) RATES_SOURCE = data.source;
+  } catch {
+    /* keep static */
+  }
+}
 
 // Illustrative annualized FX volatility (%). Pegged currencies ~0.
 export const FX_VOL = {
