@@ -3,34 +3,26 @@ import { LanguageProvider, useLang } from "./i18n/LanguageContext";
 import Navbar from "./components/layout/Navbar";
 import TickerBar from "./components/layout/TickerBar";
 import Overview from "./components/dashboard/Overview";
+import AiChat from "./components/chat/AiChat";
 import FxSignals from "./components/fx/FxSignals";
 import RegPulse from "./components/regulatory/RegPulse";
 import AlertsReports from "./components/alerts/AlertsReports";
+import CompanyProfile from "./components/profile/CompanyProfile";
 
 const VIEWS = {
   overview: Overview,
+  chat: AiChat,
   fx: FxSignals,
   regulatory: RegPulse,
   alerts: AlertsReports,
+  profile: CompanyProfile,
 };
-
-const STARS = [
-  [8, 12], [16, 28], [24, 8], [35, 18], [48, 10], [60, 22], [72, 14], [81, 30],
-  [90, 12], [12, 60], [30, 75], [55, 68], [70, 80], [88, 65], [42, 40],
-];
 
 function Backdrop() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
       <div className="absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-star-400/10 blur-3xl" />
-      <div className="absolute -right-20 top-1/3 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl" />
-      {STARS.map(([x, y], i) => (
-        <span
-          key={i}
-          className="absolute h-px w-px rounded-full bg-white/40"
-          style={{ left: `${x}%`, top: `${y}%`, boxShadow: "0 0 6px 1px rgba(246,196,83,0.35)" }}
-        />
-      ))}
+      <div className="absolute -right-20 top-1/3 h-80 w-80 rounded-full bg-emerald-400/10 blur-3xl" />
     </div>
   );
 }
@@ -48,10 +40,10 @@ function Shell() {
       <main className="relative mx-auto max-w-7xl px-4 py-8">
         {/* key={tab} remounts the view → fade-up entrance + canonical state per visit */}
         <div key={tab} className="animate-fade-up">
-          <View />
+          <View onTab={setTab} />
         </div>
       </main>
-      <footer className="relative border-t border-white/5 py-6 text-center text-xs text-slate-500">
+      <footer className="relative border-t border-slate-200 py-6 text-center text-xs text-slate-500">
         <p>{t("common.demoNotice")}</p>
         <p className="mt-1">{t("common.footer")}</p>
       </footer>

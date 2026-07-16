@@ -54,7 +54,7 @@ export default function AreaChart({
           x2={W - P}
           y1={TOP + (H - P - TOP) * f}
           y2={TOP + (H - P - TOP) * f}
-          stroke="#1c2a47"
+          stroke="#e2e8f0"
           strokeDasharray="3 6"
           strokeWidth="1"
         />
@@ -72,7 +72,7 @@ export default function AreaChart({
         strokeLinejoin="round"
       />
 
-      <line x1={splitX} x2={splitX} y1={TOP - 8} y2={H - P} stroke="#475569" strokeDasharray="2 4" strokeWidth="1" />
+      <line x1={splitX} x2={splitX} y1={TOP - 8} y2={H - P} stroke="#cbd5e1" strokeDasharray="2 4" strokeWidth="1" />
       <circle cx={splitX} cy={py(history[history.length - 1])} r="3.5" fill={historyColor} />
       {nowLabel && (
         <text x={splitX} y={TOP - 12} textAnchor="middle" fontSize="10" fill="#94a3b8">
