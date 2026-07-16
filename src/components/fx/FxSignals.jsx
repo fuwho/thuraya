@@ -43,15 +43,15 @@ export default function FxSignals() {
                 key={s.id}
                 onClick={() => setSelectedId(s.id)}
                 className={`panel w-full text-start transition-all ${
-                  active ? "border-star-400/40 ring-1 ring-star-400/30" : "hover:border-white/15"
+                  active ? "border-star-400/40 ring-1 ring-star-400/30" : "hover:border-slate-300"
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-white">{s.pair}</div>
+                    <div className="font-semibold text-slate-900">{s.pair}</div>
                     <div className="mt-0.5 flex items-center gap-2 text-xs tabular-nums" dir="ltr">
-                      <span className="text-slate-300">{fmtPrice(s.price, s.decimals)}</span>
-                      <span className={up ? "text-emerald-400" : "text-rose-400"}>
+                      <span className="text-slate-600">{fmtPrice(s.price, s.decimals)}</span>
+                      <span className={up ? "text-emerald-600" : "text-rose-600"}>
                         {fmtChange(s.change)}
                       </span>
                     </div>
@@ -62,7 +62,7 @@ export default function FxSignals() {
                       {t(`fx.signals.${s.signal}`)}
                     </Badge>
                     <div className="flex items-center gap-1.5">
-                      <div className="h-1 w-16 overflow-hidden rounded-full bg-night-700">
+                      <div className="h-1 w-16 overflow-hidden rounded-full bg-slate-200">
                         <div className={`h-full rounded-full ${m.bar}`} style={{ width: `${s.confidence}%` }} />
                       </div>
                       <span className="text-[10px] tabular-nums text-slate-500">{s.confidence}%</span>
@@ -78,10 +78,10 @@ export default function FxSignals() {
         <div className="panel lg:col-span-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-lg font-bold text-white">{sel.pair}</div>
+              <div className="text-lg font-bold text-slate-900">{sel.pair}</div>
               <div className="mt-0.5 flex items-center gap-2 tabular-nums" dir="ltr">
-                <span className="text-2xl font-bold text-white">{fmtPrice(sel.price, sel.decimals)}</span>
-                <span className={`text-sm ${sel.change >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                <span className="text-2xl font-bold text-slate-900">{fmtPrice(sel.price, sel.decimals)}</span>
+                <span className={`text-sm ${sel.change >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                   {fmtChange(sel.change)}
                 </span>
               </div>
@@ -92,35 +92,35 @@ export default function FxSignals() {
               </Badge>
               <span className="text-xs text-slate-500">
                 {t("common.confidence")}:{" "}
-                <span className="tabular-nums text-slate-300">{sel.confidence}%</span>
+                <span className="tabular-nums text-slate-600">{sel.confidence}%</span>
               </span>
             </div>
           </div>
 
-          <div className="mt-4 text-xs font-semibold text-slate-400">{t("fx.detail.forecastTitle")}</div>
+          <div className="mt-4 text-xs font-semibold text-slate-500">{t("fx.detail.forecastTitle")}</div>
           <div className="mt-1" dir="ltr">
             <AreaChart history={sel.chart.history} forecast={sel.chart.forecast} nowLabel={t("common.now")} />
           </div>
 
-          <div className="mt-4 rounded-xl border border-white/5 bg-night-950/50 p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-star-300">
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-amber-600">
               <Sparkles size={14} />
               {t("fx.detail.rationale")}
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">{pick(sel.rationale)}</p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">{pick(sel.rationale)}</p>
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/5 bg-night-950/50 p-4">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                 <Clock size={13} />
                 {t("fx.detail.window")}
               </div>
-              <div className="mt-2 text-sm font-semibold text-slate-100">{pick(sel.window)}</div>
+              <div className="mt-2 text-sm font-semibold text-slate-900">{pick(sel.window)}</div>
             </div>
-            <div className="rounded-xl border border-white/5 bg-night-950/50 p-4">
-              <div className="text-xs font-semibold text-slate-400">{t("fx.detail.riskMeter")}</div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-night-700">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="text-xs font-semibold text-slate-500">{t("fx.detail.riskMeter")}</div>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200">
                 <div
                   className={`h-full rounded-full ${riskBarColor(sel.riskScore)}`}
                   style={{ width: `${sel.riskScore}%` }}

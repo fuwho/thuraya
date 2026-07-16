@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-night-950 font-sans text-slate-200 antialiased;
+    @apply bg-white font-sans text-slate-700 antialiased;
   }
 
   /* Arabic UI switches to a native Arabic typeface */
@@ -15,7 +15,7 @@
 
 @layer components {
   .panel {
-    @apply rounded-2xl border border-white/5 bg-night-900/70 p-5 backdrop-blur;
+    @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm;
   }
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors;
@@ -30,6 +30,6 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1c2a47;
+  background: #cbd5e1;
   border-radius: 8px;
 }

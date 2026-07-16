@@ -1,9 +1,9 @@
 const palettes = {
-  emerald: "border-emerald-400/30 bg-emerald-500/10 text-emerald-300",
-  amber: "border-star-400/30 bg-star-400/10 text-star-300",
-  rose: "border-rose-400/30 bg-rose-500/10 text-rose-300",
-  sky: "border-sky-400/30 bg-sky-500/10 text-sky-300",
-  slate: "border-slate-400/20 bg-slate-500/10 text-slate-300",
+  emerald: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  amber: "border-amber-200 bg-amber-50 text-amber-700",
+  rose: "border-rose-200 bg-rose-50 text-rose-700",
+  sky: "border-sky-200 bg-sky-50 text-sky-700",
+  slate: "border-slate-200 bg-slate-100 text-slate-600",
 };
 
 export default function Badge({ color = "slate", icon: Icon, children, className = "" }) {

@@ -1,4 +1,4 @@
-import { BellRing, CandlestickChart, Languages, LayoutDashboard, Scale } from "lucide-react";
+import { BellRing, Building2, CandlestickChart, Languages, LayoutDashboard, MessageSquare, Scale } from "lucide-react";
 import { useLang } from "../../i18n/LanguageContext";
 
 // The Thuraya mark — a seven-star cluster echoing the Pleiades constellation.
@@ -30,9 +30,11 @@ export function ThurayaMark({ className = "h-8 w-8" }) {
 
 const NAV_TABS = [
   { id: "overview", icon: LayoutDashboard },
+  { id: "chat", icon: MessageSquare },
   { id: "fx", icon: CandlestickChart },
   { id: "regulatory", icon: Scale },
   { id: "alerts", icon: BellRing },
+  { id: "profile", icon: Building2 },
 ];
 
 export default function Navbar({ tab, onTab }) {
@@ -43,7 +45,7 @@ export default function Navbar({ tab, onTab }) {
       key={id}
       onClick={() => onTab(id)}
       className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-        tab === id ? "bg-night-800 text-star-300" : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+        tab === id ? "bg-slate-100 text-amber-600" : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
       }`}
     >
       <Icon size={16} />
@@ -52,14 +54,14 @@ export default function Navbar({ tab, onTab }) {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/5 bg-night-950/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
         <div className="flex items-center gap-2.5">
           <ThurayaMark />
           <div className="leading-tight">
-            <div className="text-lg font-extrabold tracking-wide text-white">{t("brand")}</div>
+            <div className="text-lg font-extrabold tracking-wide text-slate-900">{t("brand")}</div>
             <div
-              className={`text-[10px] font-medium text-star-400/80 ${
+              className={`text-[10px] font-medium text-amber-600/80 ${
                 isRTL ? "" : "uppercase tracking-widest"
               }`}
             >
@@ -71,16 +73,9 @@ export default function Navbar({ tab, onTab }) {
         <nav className="ms-8 hidden items-center gap-1 lg:flex">{NAV_TABS.map(tabButton)}</nav>
 
         <div className="ms-auto flex items-center gap-3">
-          <span className="hidden items-center gap-1.5 text-xs font-semibold text-emerald-400 sm:flex">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
-            {t("live")}
-          </span>
           <button
             onClick={() => setLang(lang === "en" ? "ar" : "en")}
-            className="chip border-white/10 bg-white/5 text-slate-200 hover:border-star-400/40 hover:text-star-300"
+            className="chip border-slate-200 bg-slate-100 text-slate-700 hover:border-star-400/40 hover:text-amber-600"
           >
             <Languages size={13} />
             {t("langToggle")}

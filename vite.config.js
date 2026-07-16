@@ -1,6 +1,54 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { runChat } from "./api/_lib/chat.js";
 
-export default defineConfig({
-  plugins: [react()],
+// Read a JSON request body off a Node http request.
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let data = "";
+    req.on("data", (chunk) => (data += chunk));
+    req.on("end", () => {
+      try {
+        resolve(data ? JSON.parse(data) : {});
+      } catch (err) {
+        reject(err);
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+// Serves POST /api/chat during `vite dev`, mirroring the Vercel function so the
+// same code path runs locally and in production.
+function apiDevPlugin(env) {
+  return {
+    name: "thuraya-api-dev",
+    configureServer(server) {
+      server.middlewares.use("/api/chat", async (req, res, next) => {
+        if (req.method !== "POST") return next();
+        res.setHeader("Content-Type", "application/json");
+        try {
+          const body = await readJson(req);
+          const result = await runChat({
+            messages: body.messages,
+            profile: body.profile,
+            apiKey: env.ANTHROPIC_API_KEY,
+            model: env.ANTHROPIC_MODEL,
+          });
+          res.end(JSON.stringify(result));
+        } catch (err) {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err?.message || "Chat failed" }));
+        }
+      });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  // Load .env* (no prefix filter) so server-side keys are available to the dev middleware.
+  const env = loadEnv(mode, process.cwd(), "");
+  return {
+    plugins: [react(), apiDevPlugin(env)],
+  };
 });

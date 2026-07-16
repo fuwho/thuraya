@@ -1,0 +1,103 @@
+// Server-side chat logic shared by the Vercel function (api/chat.js) and the
+// Vite dev middleware (vite.config.js). Uses the official Anthropic SDK.
+// If no API key is present it returns a profile-aware demo reply, so the whole
+// flow works locally before any key is added.
+import Anthropic from "@anthropic-ai/sdk";
+
+const TYPE_LABEL = {
+  bank: "bank",
+  government: "government entity",
+  corporate: "corporation",
+  fund: "investment fund",
+};
+
+// Build the per-company system prompt that grounds the agent in this
+// organization's profile — the core of the "customised AI agent" idea.
+export function buildSystemPrompt(profile) {
+  const p = profile || {};
+  const name = (p.name || "").trim() || "the organization";
+  const type = TYPE_LABEL[p.type] || "organization";
+
+  const parts = [
+    `You are Thuraya, an AI financial-intelligence agent serving ${name}, a ${type}.`,
+  ];
+  if (p.sector) parts.push(`Sector: ${p.sector}.`);
+  if (p.baseCurrency) parts.push(`Base / reporting currency: ${p.baseCurrency}.`);
+  if (p.priorities) parts.push(`Strategic priorities: ${p.priorities}.`);
+  if (p.notes) parts.push(`Additional context: ${p.notes}`);
+
+  parts.push(
+    `Ground every answer in this profile. When relevant, reference it explicitly ` +
+      `(e.g. "based on your profile as a ${type}", "given your focus on ` +
+      `${p.priorities || "your stated priorities"}"). Be concise and ` +
+      `decision-oriented, written for CFOs and executives. Use the base currency ` +
+      `for figures unless asked otherwise. You are not a licensed financial ` +
+      `advisor: present informational analysis, not personalized investment ` +
+      `advice, and flag when professional or regulatory review is warranted. ` +
+      `If the user writes in Arabic, respond in Arabic.`
+  );
+  return parts.join(" ");
+}
+
+// Keep only well-formed user/assistant turns, cap history, and ensure the
+// conversation starts with a user message (the Messages API requires it).
+function normalize(messages) {
+  const clean = (Array.isArray(messages) ? messages : [])
+    .filter(
+      (m) =>
+        m &&
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string" &&
+        m.content.trim()
+    )
+    .slice(-20)
+    .map((m) => ({ role: m.role, content: m.content }));
+  while (clean.length && clean[0].role !== "user") clean.shift();
+  return clean;
+}
+
+function demoReply(profile, messages) {
+  const last = [...messages].reverse().find((m) => m.role === "user");
+  const q = (last?.content || "").slice(0, 240);
+  const name = (profile?.name || "").trim() || "your organization";
+  const type = TYPE_LABEL[profile?.type] || "organization";
+  const focus = profile?.priorities ? ` and your focus on ${profile.priorities}` : "";
+  return (
+    `**Demo mode — no AI key configured.**\n\n` +
+    `As Thuraya's agent for **${name}** (${type})${focus}, I'd normally analyze ` +
+    `this and answer in detail.\n\n` +
+    (q ? `You asked: "${q}"\n\n` : "") +
+    "To switch on real AI answers, add your `ANTHROPIC_API_KEY` to the `.env` " +
+    "file (copy `.env.example`) and restart. Your company profile and this chat " +
+    "history are already wired up — no other changes needed."
+  );
+}
+
+// Returns { reply: string, demo: boolean }. Throws on API errors.
+export async function runChat({ messages = [], profile = null, apiKey, model } = {}) {
+  const clean = normalize(messages);
+
+  if (!apiKey) {
+    return { reply: demoReply(profile, clean), demo: true };
+  }
+  if (clean.length === 0) {
+    return { reply: "Ask me anything about your organization's finances.", demo: false };
+  }
+
+  const client = new Anthropic({ apiKey });
+  const response = await client.messages.create({
+    model: model || "claude-opus-4-8",
+    max_tokens: 2048,
+    system: buildSystemPrompt(profile),
+    messages: clean,
+  });
+
+  const reply =
+    response.content
+      .filter((b) => b.type === "text")
+      .map((b) => b.text)
+      .join("\n")
+      .trim() || "(no response)";
+
+  return { reply, demo: false };
+}
