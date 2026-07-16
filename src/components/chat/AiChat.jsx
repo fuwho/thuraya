@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Building2, Eraser, Send, Sparkles } from "lucide-react";
 import { useLang } from "../../i18n/LanguageContext";
 import { sendChat } from "../../lib/api";
+import { memoryText } from "../../lib/memory";
 import { clearChat, getChat, getProfile, saveChat } from "../../lib/store";
 import SectionHeader from "../shared/SectionHeader";
 
@@ -28,7 +29,7 @@ export default function AiChat({ onTab }) {
     setError("");
     setLoading(true);
     try {
-      const { reply } = await sendChat({ messages: next, profile });
+      const { reply } = await sendChat({ messages: next, profile, memory: memoryText() });
       setMessages((m) => [...m, { role: "assistant", content: reply }]);
     } catch (e) {
       setError(e?.message || "Something went wrong");

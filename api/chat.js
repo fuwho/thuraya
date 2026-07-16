@@ -8,10 +8,11 @@ export default async function handler(req, res) {
     return;
   }
   try {
-    const { messages, profile } = req.body || {};
+    const { messages, profile, memory } = req.body || {};
     const result = await runChat({
       messages,
       profile,
+      memory,
       apiKey: process.env.ANTHROPIC_API_KEY,
       model: process.env.ANTHROPIC_MODEL,
     });

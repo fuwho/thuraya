@@ -12,8 +12,9 @@ const TYPE_LABEL = {
 };
 
 // Build the per-company system prompt that grounds the agent in this
-// organization's profile — the core of the "customised AI agent" idea.
-export function buildSystemPrompt(profile) {
+// organization's profile and the user's live financial memory — the core of
+// the "customised AI agent" + "based on your previous..." ideas.
+export function buildSystemPrompt(profile, memory) {
   const p = profile || {};
   const name = (p.name || "").trim() || "the organization";
   const type = TYPE_LABEL[p.type] || "organization";
@@ -25,6 +26,12 @@ export function buildSystemPrompt(profile) {
   if (p.baseCurrency) parts.push(`Base / reporting currency: ${p.baseCurrency}.`);
   if (p.priorities) parts.push(`Strategic priorities: ${p.priorities}.`);
   if (p.notes) parts.push(`Additional context: ${p.notes}`);
+
+  if (memory && String(memory).trim()) {
+    parts.push(
+      `What you currently know about this user's finances (their memory — reference it naturally, e.g. "based on your recent...", "given your..."): ${memory}`
+    );
+  }
 
   parts.push(
     `Ground every answer in this profile. When relevant, reference it explicitly ` +
@@ -56,29 +63,30 @@ function normalize(messages) {
   return clean;
 }
 
-function demoReply(profile, messages) {
+function demoReply(profile, memory, messages) {
   const last = [...messages].reverse().find((m) => m.role === "user");
   const q = (last?.content || "").slice(0, 240);
   const name = (profile?.name || "").trim() || "your organization";
   const type = TYPE_LABEL[profile?.type] || "organization";
   const focus = profile?.priorities ? ` and your focus on ${profile.priorities}` : "";
+  const mem = memory && String(memory).trim() ? `\n\n_Context I'm remembering about you:_ ${memory}` : "";
   return (
     `**Demo mode — no AI key configured.**\n\n` +
     `As Thuraya's agent for **${name}** (${type})${focus}, I'd normally analyze ` +
     `this and answer in detail.\n\n` +
-    (q ? `You asked: "${q}"\n\n` : "") +
-    "To switch on real AI answers, add your `ANTHROPIC_API_KEY` to the `.env` " +
-    "file (copy `.env.example`) and restart. Your company profile and this chat " +
-    "history are already wired up — no other changes needed."
+    (q ? `You asked: "${q}"` : "") +
+    mem +
+    "\n\nTo switch on real AI answers, add your `ANTHROPIC_API_KEY` to the `.env` " +
+    "file (copy `.env.example`) and restart. Everything else is already wired up."
   );
 }
 
 // Returns { reply: string, demo: boolean }. Throws on API errors.
-export async function runChat({ messages = [], profile = null, apiKey, model } = {}) {
+export async function runChat({ messages = [], profile = null, memory = null, apiKey, model } = {}) {
   const clean = normalize(messages);
 
   if (!apiKey) {
-    return { reply: demoReply(profile, clean), demo: true };
+    return { reply: demoReply(profile, memory, clean), demo: true };
   }
   if (clean.length === 0) {
     return { reply: "Ask me anything about your organization's finances.", demo: false };
@@ -88,7 +96,7 @@ export async function runChat({ messages = [], profile = null, apiKey, model } =
   const response = await client.messages.create({
     model: model || "claude-opus-4-8",
     max_tokens: 2048,
-    system: buildSystemPrompt(profile),
+    system: buildSystemPrompt(profile, memory),
     messages: clean,
   });
 
