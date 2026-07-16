@@ -76,36 +76,83 @@ function demoReply(profile, memory, messages) {
     `this and answer in detail.\n\n` +
     (q ? `You asked: "${q}"` : "") +
     mem +
-    "\n\nTo switch on real AI answers, add your `ANTHROPIC_API_KEY` to the `.env` " +
-    "file (copy `.env.example`) and restart. Everything else is already wired up."
+    "\n\nTo switch on real AI answers, add an AI key to `.env` (free `GEMINI_API_KEY`, " +
+    "or `ANTHROPIC_API_KEY` for Claude) and restart. Everything else is already wired up."
   );
 }
 
-// Returns { reply: string, demo: boolean }. Throws on API errors.
-export async function runChat({ messages = [], profile = null, memory = null, apiKey, model } = {}) {
+async function runClaude({ system, messages, apiKey, model }) {
+  const client = new Anthropic({ apiKey });
+  const res = await client.messages.create({
+    model: model || "claude-opus-4-8",
+    max_tokens: 2048,
+    system,
+    messages,
+  });
+  return (
+    res.content
+      .filter((b) => b.type === "text")
+      .map((b) => b.text)
+      .join("\n")
+      .trim() || "(no response)"
+  );
+}
+
+// Google Gemini via REST — no SDK dependency. Gemini uses roles user/model.
+async function runGemini({ system, messages, apiKey, model }) {
+  const m = model || "gemini-2.0-flash";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const body = {
+    system_instruction: { parts: [{ text: system }] },
+    contents: messages.map((msg) => ({
+      role: msg.role === "assistant" ? "model" : "user",
+      parts: [{ text: msg.content }],
+    })),
+  };
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(`Gemini request failed (${res.status}): ${detail.slice(0, 200)}`);
+  }
+  const data = await res.json();
+  const text = (data?.candidates?.[0]?.content?.parts || [])
+    .map((p) => p.text)
+    .filter(Boolean)
+    .join("\n")
+    .trim();
+  return text || "(no response)";
+}
+
+// Returns { reply, demo, provider }. Prefers Claude if its key is set, else
+// Gemini, else a profile/memory-aware demo reply. Throws on API errors.
+export async function runChat({
+  messages = [],
+  profile = null,
+  memory = null,
+  anthropicKey,
+  geminiKey,
+  anthropicModel,
+  geminiModel,
+} = {}) {
   const clean = normalize(messages);
 
-  if (!apiKey) {
-    return { reply: demoReply(profile, memory, clean), demo: true };
+  if (!anthropicKey && !geminiKey) {
+    return { reply: demoReply(profile, memory, clean), demo: true, provider: "demo" };
   }
   if (clean.length === 0) {
     return { reply: "Ask me anything about your organization's finances.", demo: false };
   }
 
-  const client = new Anthropic({ apiKey });
-  const response = await client.messages.create({
-    model: model || "claude-opus-4-8",
-    max_tokens: 2048,
-    system: buildSystemPrompt(profile, memory),
-    messages: clean,
-  });
+  const system = buildSystemPrompt(profile, memory);
 
-  const reply =
-    response.content
-      .filter((b) => b.type === "text")
-      .map((b) => b.text)
-      .join("\n")
-      .trim() || "(no response)";
-
-  return { reply, demo: false };
+  if (anthropicKey) {
+    const reply = await runClaude({ system, messages: clean, apiKey: anthropicKey, model: anthropicModel });
+    return { reply, demo: false, provider: "claude" };
+  }
+  const reply = await runGemini({ system, messages: clean, apiKey: geminiKey, model: geminiModel });
+  return { reply, demo: false, provider: "gemini" };
 }

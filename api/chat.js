@@ -13,8 +13,10 @@ export default async function handler(req, res) {
       messages,
       profile,
       memory,
-      apiKey: process.env.ANTHROPIC_API_KEY,
-      model: process.env.ANTHROPIC_MODEL,
+      anthropicKey: process.env.ANTHROPIC_API_KEY,
+      geminiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY,
+      anthropicModel: process.env.ANTHROPIC_MODEL,
+      geminiModel: process.env.GEMINI_MODEL,
     });
     res.status(200).json(result);
   } catch (err) {

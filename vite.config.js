@@ -33,8 +33,10 @@ function apiDevPlugin(env) {
             messages: body.messages,
             profile: body.profile,
             memory: body.memory,
-            apiKey: env.ANTHROPIC_API_KEY,
-            model: env.ANTHROPIC_MODEL,
+            anthropicKey: env.ANTHROPIC_API_KEY,
+            geminiKey: env.GEMINI_API_KEY || env.GOOGLE_API_KEY,
+            anthropicModel: env.ANTHROPIC_MODEL,
+            geminiModel: env.GEMINI_MODEL,
           });
           res.end(JSON.stringify(result));
         } catch (err) {
