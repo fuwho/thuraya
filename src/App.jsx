@@ -6,6 +6,8 @@ import Overview from "./components/dashboard/Overview";
 import AiChat from "./components/chat/AiChat";
 import Treasury from "./components/treasury/Treasury";
 import Portfolio from "./components/portfolio/Portfolio";
+import StressTest from "./components/stress/StressTest";
+import KnowledgeCenter from "./components/knowledge/KnowledgeCenter";
 import FxSignals from "./components/fx/FxSignals";
 import RegPulse from "./components/regulatory/RegPulse";
 import AlertsReports from "./components/alerts/AlertsReports";
@@ -16,6 +18,8 @@ const VIEWS = {
   chat: AiChat,
   treasury: Treasury,
   portfolio: Portfolio,
+  stress: StressTest,
+  knowledge: KnowledgeCenter,
   fx: FxSignals,
   regulatory: RegPulse,
   alerts: AlertsReports,

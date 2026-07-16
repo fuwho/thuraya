@@ -32,6 +32,7 @@ function apiDevPlugin(env) {
           const result = await runChat({
             messages: body.messages,
             profile: body.profile,
+            memory: body.memory,
             apiKey: env.ANTHROPIC_API_KEY,
             model: env.ANTHROPIC_MODEL,
           });
