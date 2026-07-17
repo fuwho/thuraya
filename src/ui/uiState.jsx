@@ -1,15 +1,18 @@
 import { createContext, useContext } from "react";
 
-// Shared UI state: active module + AI "analyzing" flag (drives the constellation).
+// Shared UI state: active module + AI "analyzing" flag + palette/study focus.
 export const UIContext = createContext(null);
 export const useUI = () => useContext(UIContext);
 
-// Module order maps to the 6 outer Pleiades stars; the 7th is the Thuraya core.
+// The workflow spine — every module serves the regulatory-impact-study purpose.
 export const MODULES = [
-  { id: "dashboard", label: "Dashboard" },
-  { id: "regulations", label: "Regulations" },
-  { id: "intelligence", label: "Market Intelligence" },
-  { id: "risk", label: "Risk Analysis" },
-  { id: "assistant", label: "AI Assistant" },
-  { id: "reports", label: "Reports" },
+  { id: "dashboard" },
+  { id: "study" },
+  { id: "library" },
+  { id: "comparison" },
+  { id: "simulation" },
+  { id: "risk" },
+  { id: "assistant" },
+  { id: "reports" },
+  { id: "audit" },
 ];

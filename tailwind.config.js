@@ -6,7 +6,7 @@ export default {
       colors: {
         midnight: { 950: "#04101f", 900: "#071426", 850: "#0a1a30", 800: "#0e2340", 700: "#13314f" },
         gold: { DEFAULT: "#D4AF37", 300: "#e6cd6f", 500: "#c69f2e" },
-        silver: { DEFAULT: "#C7D2E3", 400: "#9fb0c9", 600: "#6b7c99" },
+        silver: { DEFAULT: "#C7D2E3", 200: "#dbe3ef", 300: "#c7d2e3", 400: "#9fb0c9", 600: "#6b7c99" },
         azure: { DEFAULT: "#4DA3FF", 300: "#7ab8ff" },
       },
       fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] },
