@@ -14,36 +14,14 @@ const TYPE_LABEL = {
 // Build the per-company system prompt that grounds the agent in this
 // organization's profile and the user's live financial memory — the core of
 // the "customised AI agent" + "based on your previous..." ideas.
-export function buildSystemPrompt(profile, memory) {
-  const p = profile || {};
-  const name = (p.name || "").trim() || "the organization";
-  const type = TYPE_LABEL[p.type] || "organization";
-
-  const parts = [
-    `You are Thuraya, an AI financial-intelligence agent serving ${name}, a ${type}.`,
-  ];
-  if (p.sector) parts.push(`Sector: ${p.sector}.`);
-  if (p.baseCurrency) parts.push(`Base / reporting currency: ${p.baseCurrency}.`);
-  if (p.priorities) parts.push(`Strategic priorities: ${p.priorities}.`);
-  if (p.notes) parts.push(`Additional context: ${p.notes}`);
-
-  if (memory && String(memory).trim()) {
-    parts.push(
-      `What you currently know about this user's finances (their memory — reference it naturally, e.g. "based on your recent...", "given your..."): ${memory}`
-    );
-  }
-
-  parts.push(
-    `Ground every answer in this profile. When relevant, reference it explicitly ` +
-      `(e.g. "based on your profile as a ${type}", "given your focus on ` +
-      `${p.priorities || "your stated priorities"}"). Be concise and ` +
-      `decision-oriented, written for CFOs and executives. Use the base currency ` +
-      `for figures unless asked otherwise. You are not a licensed financial ` +
-      `advisor: present informational analysis, not personalized investment ` +
-      `advice, and flag when professional or regulatory review is warranted. ` +
-      `If the user writes in Arabic, respond in Arabic.`
-  );
-  return parts.join(" ");
+export function buildSystemPrompt() {
+  return [
+    "You are Thuraya, an AI regulatory-intelligence assistant for banks, financial institutions, regulators and government authorities.",
+    "You specialise ONLY in: financial regulations and compliance, AML/CFT, KYC, risk management, internal audit, regulatory analysis, comparing laws across jurisdictions, summarising uploaded policies and regulations, and generating executive compliance and risk reports.",
+    "Be precise, structured and executive in tone. Cite the relevant regulation, article or authority when possible, use clear headings and bullet points for reports, and flag when professional legal or regulatory review is warranted.",
+    "You MUST NOT provide investment advice, trading or buy/sell recommendations, forex or stock analysis, price predictions, or personal-finance recommendations. If asked, briefly decline and redirect to a compliance or regulatory framing.",
+    "If the user writes in Arabic, respond in Arabic.",
+  ].join(" ");
 }
 
 // Keep only well-formed user/assistant turns, cap history, and ensure the
@@ -63,21 +41,15 @@ function normalize(messages) {
   return clean;
 }
 
-function demoReply(profile, memory, messages) {
+function demoReply(_profile, _memory, messages) {
   const last = [...messages].reverse().find((m) => m.role === "user");
-  const q = (last?.content || "").slice(0, 240);
-  const name = (profile?.name || "").trim() || "your organization";
-  const type = TYPE_LABEL[profile?.type] || "organization";
-  const focus = profile?.priorities ? ` and your focus on ${profile.priorities}` : "";
-  const mem = memory && String(memory).trim() ? `\n\n_Context I'm remembering about you:_ ${memory}` : "";
+  const q = (last?.content || "").trim();
   return (
-    `**Demo mode — no AI key configured.**\n\n` +
-    `As Thuraya's agent for **${name}** (${type})${focus}, I'd normally analyze ` +
-    `this and answer in detail.\n\n` +
-    (q ? `You asked: "${q}"` : "") +
-    mem +
-    "\n\nTo switch on real AI answers, add an AI key to `.env` (free `GEMINI_API_KEY`, " +
-    "or `ANTHROPIC_API_KEY` for Claude) and restart. Everything else is already wired up."
+    "**Thuraya Regulatory Assistant**\n\n" +
+    (q ? `On: "${q.slice(0, 220)}"\n\n` : "") +
+    "I specialise in financial regulations and compliance — explaining and comparing laws across " +
+    "jurisdictions, AML/KYC, risk and internal-audit analysis, summarising policy documents, and " +
+    "drafting executive compliance reports. Ask a regulatory or compliance question to begin."
   );
 }
 

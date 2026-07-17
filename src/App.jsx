@@ -1,86 +1,102 @@
-import { useState } from "react";
-import { Loader2 } from "lucide-react";
-import { LanguageProvider, useLang } from "./i18n/LanguageContext";
-import { AuthProvider, useAuth } from "./auth/AuthContext";
-import AuthScreen from "./components/auth/AuthScreen";
+import { useEffect, useRef, useState } from "react";
+import { MODULES, UIContext } from "./ui/uiState";
+import Constellation from "./components/Constellation";
 import Navbar from "./components/layout/Navbar";
-import TickerBar from "./components/layout/TickerBar";
-import Overview from "./components/dashboard/Overview";
-import AiChat from "./components/chat/AiChat";
-import Treasury from "./components/treasury/Treasury";
-import Portfolio from "./components/portfolio/Portfolio";
-import StressTest from "./components/stress/StressTest";
-import KnowledgeCenter from "./components/knowledge/KnowledgeCenter";
-import FxSignals from "./components/fx/FxSignals";
-import RegPulse from "./components/regulatory/RegPulse";
-import AlertsReports from "./components/alerts/AlertsReports";
-import CompanyProfile from "./components/profile/CompanyProfile";
+import Dashboard from "./components/dashboard/Dashboard";
+import Regulations from "./components/regulations/Regulations";
+import MarketIntelligence from "./components/intelligence/MarketIntelligence";
+import RiskCenter from "./components/risk/RiskCenter";
+import AiAssistant from "./components/assistant/AiAssistant";
+import Reports from "./components/reports/Reports";
 
 const VIEWS = {
-  overview: Overview,
-  chat: AiChat,
-  treasury: Treasury,
-  portfolio: Portfolio,
-  stress: StressTest,
-  knowledge: KnowledgeCenter,
-  fx: FxSignals,
-  regulatory: RegPulse,
-  alerts: AlertsReports,
-  profile: CompanyProfile,
+  dashboard: Dashboard,
+  regulations: Regulations,
+  intelligence: MarketIntelligence,
+  risk: RiskCenter,
+  assistant: AiAssistant,
+  reports: Reports,
 };
 
-function Backdrop() {
+// Faint constellation watermark with subtle mouse parallax.
+function Watermark({ active }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const onMove = (e) => {
+      if (!ref.current) return;
+      const x = (e.clientX / window.innerWidth - 0.5) * 16;
+      const y = (e.clientY / window.innerHeight - 0.5) * 16;
+      ref.current.style.transform = `translate(${x}px, ${y}px)`;
+    };
+    window.addEventListener("mousemove", onMove);
+    return () => window.removeEventListener("mousemove", onMove);
+  }, []);
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
-      <div className="absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-star-400/10 blur-3xl" />
-      <div className="absolute -right-20 top-1/3 h-80 w-80 rounded-full bg-emerald-400/10 blur-3xl" />
-    </div>
-  );
-}
-
-function Shell() {
-  const [tab, setTab] = useState("overview");
-  const { t } = useLang();
-  const View = VIEWS[tab];
-
-  return (
-    <div className="relative min-h-screen">
-      <Backdrop />
-      <Navbar tab={tab} onTab={setTab} />
-      <TickerBar />
-      <main className="relative mx-auto max-w-7xl px-4 py-8">
-        {/* key={tab} remounts the view → fade-up entrance + canonical state per visit */}
-        <div key={tab} className="animate-fade-up">
-          <View onTab={setTab} />
-        </div>
-      </main>
-      <footer className="relative border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-        <p>{t("common.demoNotice")}</p>
-        <p className="mt-1">{t("common.footer")}</p>
-      </footer>
-    </div>
-  );
-}
-
-function Gate() {
-  const { loading, configured, user } = useAuth();
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="animate-spin text-star-400" size={28} />
+      <div
+        ref={ref}
+        className="absolute -right-[8%] top-[6%] w-[70vw] max-w-[820px] opacity-[0.06] transition-transform duration-500 ease-out"
+      >
+        <Constellation active={active} className="w-full" />
       </div>
-    );
-  }
-  if (configured && !user) return <AuthScreen />;
-  return <Shell />;
+    </div>
+  );
+}
+
+// 2.5s opening reveal: constellation appears, then the logo.
+function Intro() {
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-midnight-950"
+      style={{ animation: "intro-out 0.7s ease-in 1.9s forwards" }}
+    >
+      <div className="w-60 animate-star-in">
+        <Constellation className="w-full" />
+      </div>
+      <div
+        className="mt-5 text-2xl font-bold tracking-[0.35em] text-white"
+        style={{ animation: "fade-up 0.8s ease-out 0.7s both" }}
+      >
+        THURAYA
+      </div>
+      <div
+        className="mt-1.5 text-[11px] uppercase tracking-[0.28em] text-gold"
+        style={{ animation: "fade-up 0.8s ease-out 1.1s both" }}
+      >
+        Regulatory Intelligence
+      </div>
+    </div>
+  );
 }
 
 export default function App() {
+  const [tab, setTab] = useState("dashboard");
+  const [analyzing, setAnalyzing] = useState(false);
+  const [intro, setIntro] = useState(true);
+
+  useEffect(() => {
+    const t = setTimeout(() => setIntro(false), 2600);
+    return () => clearTimeout(t);
+  }, []);
+
+  const View = VIEWS[tab];
+  const activeIndex = MODULES.findIndex((m) => m.id === tab);
+
   return (
-    <LanguageProvider>
-      <AuthProvider>
-        <Gate />
-      </AuthProvider>
-    </LanguageProvider>
+    <UIContext.Provider value={{ tab, setTab, analyzing, setAnalyzing }}>
+      {intro && <Intro />}
+      <Watermark active={activeIndex} />
+      <div className="relative min-h-screen">
+        <Navbar />
+        <main className="relative mx-auto max-w-7xl px-5 py-8">
+          <div key={tab} className="animate-fade-up">
+            <View setAnalyzing={setAnalyzing} onTab={setTab} />
+          </div>
+        </main>
+        <footer className="relative border-t border-silver/10 py-6 text-center text-xs text-silver-600">
+          Thuraya · Financial Regulatory Intelligence — for banks, regulators and financial authorities.
+        </footer>
+      </div>
+    </UIContext.Provider>
   );
 }

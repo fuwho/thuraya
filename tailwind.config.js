@@ -4,38 +4,23 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Deep-night navy scale — Thuraya base surfaces
-        night: {
-          700: "#1c2a47",
-          800: "#131d33",
-          850: "#0d1526",
-          900: "#0a1120",
-          950: "#050810",
-        },
-        // Thuraya star gold
-        star: {
-          200: "#ffe7ab",
-          300: "#ffd97a",
-          400: "#f6c453",
-          500: "#e3a92e",
-        },
+        midnight: { 950: "#04101f", 900: "#071426", 850: "#0a1a30", 800: "#0e2340", 700: "#13314f" },
+        gold: { DEFAULT: "#D4AF37", 300: "#e6cd6f", 500: "#c69f2e" },
+        silver: { DEFAULT: "#C7D2E3", 400: "#9fb0c9", 600: "#6b7c99" },
+        azure: { DEFAULT: "#4DA3FF", 300: "#7ab8ff" },
       },
-      fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
-      },
+      fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] },
       keyframes: {
-        marquee: {
-          from: { transform: "translateX(0)" },
-          to: { transform: "translateX(-50%)" },
-        },
-        "fade-up": {
-          from: { opacity: "0", transform: "translateY(10px)" },
-          to: { opacity: "1", transform: "translateY(0)" },
-        },
+        "fade-up": { from: { opacity: "0", transform: "translateY(8px)" }, to: { opacity: "1", transform: "translateY(0)" } },
+        twinkle: { "0%,100%": { opacity: "0.35" }, "50%": { opacity: "1" } },
+        "star-in": { from: { opacity: "0", transform: "scale(0.4)" }, to: { opacity: "1", transform: "scale(1)" } },
+        "pulse-star": { "0%,100%": { opacity: "0.4", r: "1.6" }, "50%": { opacity: "1", r: "2.6" } },
+        "intro-out": { from: { opacity: "1" }, to: { opacity: "0", visibility: "hidden" } },
       },
       animation: {
-        marquee: "marquee 45s linear infinite",
-        "fade-up": "fade-up 0.4s ease-out both",
+        "fade-up": "fade-up 0.45s ease-out both",
+        twinkle: "twinkle 4s ease-in-out infinite",
+        "star-in": "star-in 0.6s ease-out both",
       },
     },
   },
