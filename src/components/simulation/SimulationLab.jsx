@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Loader2, Minus, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Loader2, Minus, Sparkles } from "lucide-react";
 import { useLang } from "../../i18n/LanguageContext";
 import { getCurrentStudy } from "../../lib/studies";
-import { sendChat } from "../../lib/api";
+import { aiErrorKey, sendChat } from "../../lib/api";
 import PageHead from "../ui/PageHead";
 import EvidenceBadge from "../ui/EvidenceBadge";
 import Callout from "../ui/Callout";
@@ -27,7 +27,7 @@ export default function SimulationLab({ setAnalyzing }) {
   const { t } = useLang();
   const study = getCurrentStudy();
   const [v, setV] = useState(() => study?.simulation || { scope: "listed_fis", penaltyLevel: "moderate", enforcement: "phased", reportingFreq: "annual", implPeriod: 24 });
-  const [ai, setAi] = useState({ status: "idle", text: "", err: "" });
+  const [ai, setAi] = useState({ status: "idle", text: "", err: "", sources: [] });
   const set = (k) => (e) => setV((s) => ({ ...s, [k]: k === "implPeriod" ? Number(e.target.value) : e.target.value }));
 
   const results = useMemo(() => {
@@ -50,14 +50,14 @@ export default function SimulationLab({ setAnalyzing }) {
   }, [v]);
 
   const explain = async () => {
-    setAi({ status: "loading", text: "", err: "" });
+    setAi({ status: "loading", text: "", err: "", sources: [] });
     setAnalyzing?.(true);
     const desc = `Scope=${v.scope}, penalty=${v.penaltyLevel}, enforcement=${v.enforcement}, reporting=${v.reportingFreq}, implementation=${v.implPeriod} months.`;
     try {
-      const { reply } = await sendChat({ messages: [{ role: "user", content: `Regulation under study: "${study?.title || "proposed regulation"}" for ${study?.targetMarket || "the target market"}. Scenario variables: ${desc}. Provide an evidence-based scenario analysis (NOT a prediction) of likely effects on market stability, compliance cost, effectiveness, investor protection and participation. Cite comparable-market evidence, label each with an evidence-strength level, and state assumptions and data limitations.` }] });
-      setAi({ status: "ready", text: reply, err: "" });
+      const { reply, sources } = await sendChat({ grounded: true, messages: [{ role: "user", content: `Regulation under study: "${study?.title || "proposed regulation"}" for ${study?.targetMarket || "the target market"}. Scenario variables: ${desc}. Provide an evidence-based scenario analysis (NOT a prediction) of likely effects on market stability, compliance cost, effectiveness, investor protection and participation. Cite comparable-market evidence, label each with an evidence-strength level, and state assumptions and data limitations.` }] });
+      setAi({ status: "ready", text: reply, err: "", sources: sources || [] });
     } catch (e) {
-      setAi({ status: "idle", text: "", err: e?.message || "Failed" });
+      setAi({ status: "idle", text: "", err: t(`errors.${aiErrorKey(e?.message)}`), sources: [] });
     } finally {
       setAnalyzing?.(false);
     }
@@ -110,11 +110,17 @@ export default function SimulationLab({ setAnalyzing }) {
         </div>
       </div>
 
-      {ai.err && <p className="text-sm text-rose-300">{ai.err}</p>}
+      {ai.err && <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300">{ai.err}</div>}
       {ai.text && (
         <div className="panel">
           <div className="flex items-center gap-2 text-xs font-semibold text-gold"><Sparkles size={13} /> {t("simulation.basis")}</div>
           <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-silver">{ai.text}</p>
+          {ai.sources?.length > 0 && (
+            <div className="mt-3 border-t border-silver/10 pt-3">
+              <div className="mb-1.5 text-[11px] font-semibold text-silver-500">{t("assistant.sources")}</div>
+              <ul className="space-y-1">{ai.sources.map((s, i) => (<li key={i}><a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-start gap-1 text-xs text-azure hover:underline"><ExternalLink size={11} className="mt-0.5 shrink-0" /><span className="line-clamp-1">{s.name}</span></a></li>))}</ul>
+            </div>
+          )}
         </div>
       )}
     </div>

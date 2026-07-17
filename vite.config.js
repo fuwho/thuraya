@@ -33,8 +33,7 @@ function apiDevPlugin(env) {
           const body = await readJson(req);
           const result = await runChat({
             messages: body.messages,
-            profile: body.profile,
-            memory: body.memory,
+            grounded: body.grounded,
             anthropicKey: env.ANTHROPIC_API_KEY,
             geminiKey: env.GEMINI_API_KEY || env.GOOGLE_API_KEY,
             anthropicModel: env.ANTHROPIC_MODEL,

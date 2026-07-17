@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { Check, Copy, Download, FileText, Loader2, Sparkles } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, FileText, Loader2, Sparkles } from "lucide-react";
 import { useLang } from "../../i18n/LanguageContext";
-import { sendChat } from "../../lib/api";
+import { aiErrorKey, sendChat } from "../../lib/api";
 import { PRECEDENTS, getCurrentStudy } from "../../lib/studies";
 import PageHead from "../ui/PageHead";
 import SourceCard from "../ui/SourceCard";
@@ -25,6 +25,7 @@ export default function Reports({ setAnalyzing }) {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [recent, setRecent] = useState([]);
+  const [sources, setSources] = useState([]);
 
   const appendixSources = useMemo(() => {
     if (!study) return [];
@@ -43,12 +44,12 @@ export default function Reports({ setAnalyzing }) {
   const meta = TYPES.find((x) => x.id === sel);
 
   const generate = async () => {
-    setStatus("loading"); setError(""); setText(""); setAnalyzing?.(true);
+    setStatus("loading"); setError(""); setText(""); setSources([]); setAnalyzing?.(true);
     try {
-      const { reply } = await sendChat({ messages: [{ role: "user", content: `${context}\n\n${meta.prompt} Base every factual claim on cited evidence, label conclusions with an evidence-strength level, separate facts from assumptions, and note data limitations. Format with a title, headings and bullet points. Respond in ${lang === "ar" ? "Arabic" : "English"}.` }] });
-      setText(reply); setStatus("ready");
+      const { reply, sources: src } = await sendChat({ grounded: true, messages: [{ role: "user", content: `${context}\n\n${meta.prompt} Base every factual claim on cited evidence, label conclusions with an evidence-strength level, separate facts from assumptions, and note data limitations. Format with a title, headings and bullet points. Respond in ${lang === "ar" ? "Arabic" : "English"}.` }] });
+      setText(reply); setSources(src || []); setStatus("ready");
       setRecent((r) => [{ id: sel, at: new Date().toLocaleTimeString(lang === "ar" ? "ar" : "en-US", { hour: "2-digit", minute: "2-digit" }) }, ...r].slice(0, 5));
-    } catch (e) { setError(e?.message || "Generation failed"); setStatus("idle"); } finally { setAnalyzing?.(false); }
+    } catch (e) { setError(t(`errors.${aiErrorKey(e?.message)}`)); setStatus("idle"); } finally { setAnalyzing?.(false); }
   };
 
   const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* */ } };
@@ -101,7 +102,17 @@ export default function Reports({ setAnalyzing }) {
             <>
               {error && <p className="mt-3 text-sm text-rose-300">{error}</p>}
               {status === "loading" && <div className="mt-4 flex-1 space-y-2.5">{[...Array(6)].map((_, i) => (<div key={i} className="skeleton h-3.5" style={{ width: `${90 - i * 8}%` }} />))}</div>}
-              {status === "ready" && <p className="mt-4 whitespace-pre-wrap border-t border-silver/10 pt-4 text-sm leading-relaxed text-silver">{text}</p>}
+              {status === "ready" && (
+                <>
+                  <p className="mt-4 whitespace-pre-wrap border-t border-silver/10 pt-4 text-sm leading-relaxed text-silver">{text}</p>
+                  {sources.length > 0 && (
+                    <div className="mt-4 border-t border-silver/10 pt-3">
+                      <div className="mb-1.5 text-[11px] font-semibold text-silver-500">{t("assistant.sources")}</div>
+                      <ul className="grid gap-1 sm:grid-cols-2">{sources.map((s, i) => (<li key={i}><a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-start gap-1 text-xs text-azure hover:underline"><ExternalLink size={11} className="mt-0.5 shrink-0" /><span className="line-clamp-1">{s.name}</span></a></li>))}</ul>
+                    </div>
+                  )}
+                </>
+              )}
               {status === "idle" && !error && <p className="mt-3 text-sm text-silver-600">{t("reports.idle")}</p>}
             </>
           )}

@@ -1,14 +1,14 @@
-// Frontend → backend client. Talks to /api/chat (Vite dev middleware locally,
-// Vercel serverless function in production).
-export async function sendChat({ messages, profile, memory }) {
+// Frontend → backend client for the AI (/api/chat).
+export async function sendChat({ messages, grounded = false }) {
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages, profile, memory }),
+    body: JSON.stringify({ messages, grounded }),
   });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || `Request failed (${res.status})`);
-  }
-  return res.json(); // { reply, demo }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || "ai_error");
+  return body; // { reply, sources, demo, provider }
 }
+
+// Maps a server error code to a friendly i18n key (errors.*).
+export const aiErrorKey = (msg) => (["rate_limited", "auth", "unavailable"].includes(msg) ? msg : "generic");

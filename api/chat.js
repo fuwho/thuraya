@@ -1,5 +1,4 @@
 // Vercel Serverless Function — POST /api/chat
-// Runs the same runChat() used by the local dev middleware.
 import { runChat } from "./_lib/chat.js";
 
 export default async function handler(req, res) {
@@ -8,11 +7,10 @@ export default async function handler(req, res) {
     return;
   }
   try {
-    const { messages, profile, memory } = req.body || {};
+    const { messages, grounded } = req.body || {};
     const result = await runChat({
       messages,
-      profile,
-      memory,
+      grounded,
       anthropicKey: process.env.ANTHROPIC_API_KEY,
       geminiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY,
       anthropicModel: process.env.ANTHROPIC_MODEL,
@@ -20,6 +18,6 @@ export default async function handler(req, res) {
     });
     res.status(200).json(result);
   } catch (err) {
-    res.status(500).json({ error: err?.message || "Chat failed" });
+    res.status(500).json({ error: err?.message || "ai_error" });
   }
 }

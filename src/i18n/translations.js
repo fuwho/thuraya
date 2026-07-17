@@ -5,6 +5,7 @@ export const translations = {
     langToggle: "العربية",
     nav: { dashboard: "Dashboard", study: "New Study", library: "Global Library", comparison: "Comparison", simulation: "Simulation Lab", risk: "Risk Center", assistant: "AI Research", reports: "Reports", audit: "Audit Trail" },
     common: { viewAll: "View all", search: "Search", generate: "Generate", analyze: "Analyze", compare: "Compare", copy: "Copy", copied: "Copied", download: "Download", clear: "Clear", all: "All", reset: "Reset sample data", open: "Open", of: "of", none: "—", footer: "Thuraya · Evidence-based Regulatory Impact Intelligence — for regulators, central banks and financial authorities." },
+    errors: { rate_limited: "The AI service is busy (rate-limited). Please wait a moment and try again.", auth: "AI authentication failed — check the API key in your environment settings.", unavailable: "The AI service is temporarily unavailable. Please try again shortly.", generic: "Something went wrong with the AI request. Please try again." },
     jur: { eu: "European Union", us: "United States", uk: "United Kingdom", ksa: "Saudi Arabia", uae: "United Arab Emirates", sg: "Singapore", global: "Global" },
     jurShort: { eu: "EU", us: "US", uk: "UK", ksa: "KSA", uae: "UAE", sg: "SG", global: "Global" },
     category: { capital: "Capital", ai: "AI & Models", resilience: "Operational Resilience", aml: "AML / CFT", crypto: "Crypto Assets", payments: "Payments", conduct: "Conduct", data: "Data & Privacy", esg: "ESG & Climate" },
@@ -68,6 +69,7 @@ export const translations = {
     assistant: {
       title: "AI Research Assistant", subtitle: "An evidence-based regulatory research analyst — cites sources, never invents.",
       placeholder: "Ask a regulatory research question…", clear: "Clear",
+      grounded: "Search official sources", sources: "Sources", searching: "Searching official sources…",
       empty: "Find comparable regulations, summarise legislation, compare jurisdictions, extract requirements from documents, and analyse historical outcomes — with sources.",
       suggestions: [
         "Find countries that made climate-risk disclosure mandatory and what happened after.",
@@ -103,6 +105,7 @@ export const translations = {
     langToggle: "EN",
     nav: { dashboard: "لوحة المعلومات", study: "دراسة جديدة", library: "المكتبة العالمية", comparison: "المقارنة", simulation: "مختبر المحاكاة", risk: "مركز المخاطر", assistant: "البحث الذكي", reports: "التقارير", audit: "سجل التدقيق" },
     common: { viewAll: "عرض الكل", search: "بحث", generate: "إنشاء", analyze: "تحليل", compare: "مقارنة", copy: "نسخ", copied: "تم النسخ", download: "تنزيل", clear: "مسح", all: "الكل", reset: "إعادة تعيين العينة", open: "فتح", of: "من", none: "—", footer: "ثُرَيّا · ذكاء الأثر التنظيمي القائم على الأدلة — للجهات الرقابية والبنوك المركزية والسلطات المالية." },
+    errors: { rate_limited: "خدمة الذكاء الاصطناعي مشغولة (تجاوز الحد). انتظر لحظة ثم أعد المحاولة.", auth: "فشل مصادقة الذكاء الاصطناعي — تحقّق من مفتاح الواجهة في إعدادات البيئة.", unavailable: "خدمة الذكاء الاصطناعي غير متاحة مؤقتاً. أعد المحاولة بعد قليل.", generic: "حدث خطأ في طلب الذكاء الاصطناعي. أعد المحاولة." },
     jur: { eu: "الاتحاد الأوروبي", us: "الولايات المتحدة", uk: "المملكة المتحدة", ksa: "السعودية", uae: "الإمارات", sg: "سنغافورة", global: "عالمي" },
     jurShort: { eu: "الأوروبي", us: "أمريكا", uk: "بريطانيا", ksa: "السعودية", uae: "الإمارات", sg: "سنغافورة", global: "عالمي" },
     category: { capital: "رأس المال", ai: "الذكاء الاصطناعي والنماذج", resilience: "الصمود التشغيلي", aml: "مكافحة غسل الأموال", crypto: "الأصول المشفّرة", payments: "المدفوعات", conduct: "السلوك", data: "البيانات والخصوصية", esg: "الاستدامة والمناخ" },
@@ -166,6 +169,7 @@ export const translations = {
     assistant: {
       title: "مساعد البحث الذكي", subtitle: "محلّل بحث تنظيمي قائم على الأدلة — يستشهد بالمصادر ولا يختلق.",
       placeholder: "اطرح سؤال بحث تنظيمي…", clear: "مسح",
+      grounded: "بحث في المصادر الرسمية", sources: "المصادر", searching: "جارٍ البحث في المصادر الرسمية…",
       empty: "ابحث عن لوائح مماثلة، ولخّص التشريعات، وقارن الولايات القضائية، واستخرج المتطلبات من المستندات، وحلّل النتائج التاريخية — مع المصادر.",
       suggestions: [
         "ابحث عن دول جعلت الإفصاح عن مخاطر المناخ إلزامياً وماذا حدث بعد ذلك.",
