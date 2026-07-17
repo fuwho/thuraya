@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { LanguageProvider, useLang } from "./i18n/LanguageContext";
 import { MODULES, UIContext } from "./ui/uiState";
 import Constellation from "./components/Constellation";
+import CommandPalette from "./components/CommandPalette";
 import Navbar from "./components/layout/Navbar";
 import Dashboard from "./components/dashboard/Dashboard";
 import Regulations from "./components/regulations/Regulations";
@@ -18,7 +20,6 @@ const VIEWS = {
   reports: Reports,
 };
 
-// Faint constellation watermark with subtle mouse parallax.
 function Watermark({ active }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -35,7 +36,7 @@ function Watermark({ active }) {
     <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
       <div
         ref={ref}
-        className="absolute -right-[8%] top-[6%] w-[70vw] max-w-[820px] opacity-[0.06] transition-transform duration-500 ease-out"
+        className="absolute -end-[8%] top-[6%] w-[68vw] max-w-[820px] opacity-[0.06] transition-transform duration-500 ease-out"
       >
         <Constellation active={active} className="w-full" />
       </div>
@@ -43,60 +44,63 @@ function Watermark({ active }) {
   );
 }
 
-// 2.5s opening reveal: constellation appears, then the logo.
 function Intro() {
+  const { t } = useLang();
   return (
-    <div
-      className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-midnight-950"
-      style={{ animation: "intro-out 0.7s ease-in 1.9s forwards" }}
-    >
+    <div className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-midnight-950" style={{ animation: "intro-out 0.7s ease-in 1.9s forwards" }}>
       <div className="w-60 animate-star-in">
         <Constellation className="w-full" />
       </div>
-      <div
-        className="mt-5 text-2xl font-bold tracking-[0.35em] text-white"
-        style={{ animation: "fade-up 0.8s ease-out 0.7s both" }}
-      >
-        THURAYA
+      <div className="mt-5 text-2xl font-bold tracking-[0.35em] text-white" style={{ animation: "fade-up 0.8s ease-out 0.7s both" }}>
+        {t("brand")}
       </div>
-      <div
-        className="mt-1.5 text-[11px] uppercase tracking-[0.28em] text-gold"
-        style={{ animation: "fade-up 0.8s ease-out 1.1s both" }}
-      >
-        Regulatory Intelligence
+      <div className="mt-1.5 text-[11px] uppercase tracking-[0.28em] text-gold" style={{ animation: "fade-up 0.8s ease-out 1.1s both" }}>
+        {t("intro.tagline")}
       </div>
     </div>
   );
 }
 
-export default function App() {
+function Shell() {
+  const { t } = useLang();
   const [tab, setTab] = useState("dashboard");
   const [analyzing, setAnalyzing] = useState(false);
+  const [focusReg, setFocusReg] = useState(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [intro, setIntro] = useState(true);
 
   useEffect(() => {
-    const t = setTimeout(() => setIntro(false), 2600);
-    return () => clearTimeout(t);
+    const tm = setTimeout(() => setIntro(false), 2600);
+    return () => clearTimeout(tm);
   }, []);
 
   const View = VIEWS[tab];
   const activeIndex = MODULES.findIndex((m) => m.id === tab);
 
   return (
-    <UIContext.Provider value={{ tab, setTab, analyzing, setAnalyzing }}>
+    <UIContext.Provider value={{ tab, setTab, analyzing, setAnalyzing, focusReg, setFocusReg, paletteOpen, setPaletteOpen }}>
       {intro && <Intro />}
       <Watermark active={activeIndex} />
+      <CommandPalette />
       <div className="relative min-h-screen">
         <Navbar />
         <main className="relative mx-auto max-w-7xl px-5 py-8">
           <div key={tab} className="animate-fade-up">
-            <View setAnalyzing={setAnalyzing} onTab={setTab} />
+            <View setAnalyzing={setAnalyzing} />
           </div>
         </main>
         <footer className="relative border-t border-silver/10 py-6 text-center text-xs text-silver-600">
-          Thuraya · Financial Regulatory Intelligence — for banks, regulators and financial authorities.
+          {t("common.footer")}
         </footer>
       </div>
     </UIContext.Provider>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <Shell />
+    </LanguageProvider>
   );
 }
