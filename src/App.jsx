@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { Loader2 } from "lucide-react";
 import { LanguageProvider, useLang } from "./i18n/LanguageContext";
+import { AuthProvider, useAuth } from "./auth/AuthContext";
+import AuthScreen from "./components/auth/AuthScreen";
 import Navbar from "./components/layout/Navbar";
 import TickerBar from "./components/layout/TickerBar";
 import Overview from "./components/dashboard/Overview";
@@ -59,10 +62,25 @@ function Shell() {
   );
 }
 
+function Gate() {
+  const { loading, configured, user } = useAuth();
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="animate-spin text-star-400" size={28} />
+      </div>
+    );
+  }
+  if (configured && !user) return <AuthScreen />;
+  return <Shell />;
+}
+
 export default function App() {
   return (
     <LanguageProvider>
-      <Shell />
+      <AuthProvider>
+        <Gate />
+      </AuthProvider>
     </LanguageProvider>
   );
 }

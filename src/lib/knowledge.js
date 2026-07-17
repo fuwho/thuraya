@@ -1,6 +1,7 @@
 // Knowledge Center items — reports, files, meetings, notes.
-// localStorage seam (DB + blob storage later for real file uploads).
+// localStorage; syncs to the user's server record when signed in.
 import { uid } from "./treasury";
+import { scheduleSync } from "./sync";
 
 export { uid };
 
@@ -38,6 +39,7 @@ export function getKnowledge() {
 
 export function saveKnowledge(items) {
   localStorage.setItem(KEY, JSON.stringify(items));
+  scheduleSync();
 }
 
 export function resetKnowledge() {

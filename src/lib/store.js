@@ -1,6 +1,7 @@
 // Per-browser persistence for the company profile and chat history.
-// This is the Phase-1 seam: swap these functions for authenticated API calls
-// once the Neon-backed backend and user accounts land — callers won't change.
+// When signed in, saves also sync to the user's server record (scheduleSync).
+import { scheduleSync } from "./sync";
+
 const PROFILE_KEY = "thuraya.profile.v1";
 const CHAT_KEY = "thuraya.chat.v1";
 
@@ -28,6 +29,7 @@ export function getProfile() {
 
 export function saveProfile(profile) {
   localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  scheduleSync();
 }
 
 export function getChat() {
@@ -36,8 +38,10 @@ export function getChat() {
 
 export function saveChat(messages) {
   localStorage.setItem(CHAT_KEY, JSON.stringify(messages));
+  scheduleSync();
 }
 
 export function clearChat() {
   localStorage.removeItem(CHAT_KEY);
+  scheduleSync();
 }

@@ -1,5 +1,6 @@
-import { BellRing, BookOpen, Building2, CandlestickChart, Languages, LayoutDashboard, MessageSquare, PieChart, Scale, ShieldAlert, Wallet } from "lucide-react";
+import { BellRing, BookOpen, Building2, CandlestickChart, Languages, LayoutDashboard, LogOut, MessageSquare, PieChart, Scale, ShieldAlert, Wallet } from "lucide-react";
 import { useLang } from "../../i18n/LanguageContext";
+import { useAuth } from "../../auth/AuthContext";
 
 // The Thuraya mark — a seven-star cluster echoing the Pleiades constellation.
 export function ThurayaMark({ className = "h-8 w-8" }) {
@@ -43,6 +44,7 @@ const NAV_TABS = [
 
 export default function Navbar({ tab, onTab }) {
   const { t, lang, setLang, isRTL } = useLang();
+  const { user, logout } = useAuth();
 
   const tabButton = ({ id, icon: Icon }) => (
     <button
@@ -77,6 +79,18 @@ export default function Navbar({ tab, onTab }) {
         <nav className="ms-8 hidden items-center gap-1 lg:flex">{NAV_TABS.map(tabButton)}</nav>
 
         <div className="ms-auto flex items-center gap-3">
+          {user && (
+            <>
+              <span className="hidden max-w-[12rem] truncate text-xs text-slate-500 md:inline">{user.email}</span>
+              <button
+                onClick={logout}
+                className="chip border-slate-200 bg-slate-100 text-slate-600 hover:border-rose-300 hover:text-rose-600"
+              >
+                <LogOut size={13} />
+                {t("auth.logout")}
+              </button>
+            </>
+          )}
           <button
             onClick={() => setLang(lang === "en" ? "ar" : "en")}
             className="chip border-slate-200 bg-slate-100 text-slate-700 hover:border-star-400/40 hover:text-amber-600"

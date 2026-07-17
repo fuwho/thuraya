@@ -1,5 +1,7 @@
 // Treasury data — cash accounts, future payments, outstanding transfers.
-// localStorage seam (DB-ready). Seeded with realistic sample data on first use.
+// localStorage; syncs to the user's server record when signed in.
+import { scheduleSync } from "./sync";
+
 const KEY = "thuraya.treasury.v1";
 
 export const uid = () =>
@@ -50,6 +52,7 @@ export function getTreasury() {
 
 export function saveTreasury(data) {
   localStorage.setItem(KEY, JSON.stringify(data));
+  scheduleSync();
 }
 
 export function resetTreasury() {

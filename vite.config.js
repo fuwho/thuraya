@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { runChat } from "./api/_lib/chat.js";
 import { getMarket } from "./api/_lib/market.js";
+import { authService, dataService } from "./api/_lib/service.js";
 
 // Read a JSON request body off a Node http request.
 function readJson(req) {
@@ -56,6 +57,45 @@ function apiDevPlugin(env) {
           res.end(JSON.stringify({ usdPer: {}, source: "static", error: err?.message }));
         }
       });
+
+      const token = (req) => (req.headers.authorization || "").replace(/^Bearer /, "") || null;
+
+      server.middlewares.use("/api/auth", async (req, res, next) => {
+        if (req.method !== "POST") return next();
+        res.setHeader("Content-Type", "application/json");
+        try {
+          const body = await readJson(req);
+          const { status, body: out } = await authService({
+            action: body.action,
+            email: body.email,
+            password: body.password,
+            token: token(req),
+          });
+          res.statusCode = status;
+          res.end(JSON.stringify(out));
+        } catch (err) {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err?.message || "Auth failed" }));
+        }
+      });
+
+      server.middlewares.use("/api/data", async (req, res, next) => {
+        if (req.method !== "GET" && req.method !== "PUT") return next();
+        res.setHeader("Content-Type", "application/json");
+        try {
+          const body = req.method === "PUT" ? await readJson(req) : {};
+          const { status, body: out } = await dataService({
+            method: req.method,
+            token: token(req),
+            data: body.data,
+          });
+          res.statusCode = status;
+          res.end(JSON.stringify(out));
+        } catch (err) {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err?.message || "Data operation failed" }));
+        }
+      });
     },
   };
 }
@@ -63,6 +103,10 @@ function apiDevPlugin(env) {
 export default defineConfig(({ mode }) => {
   // Load .env* (no prefix filter) so server-side keys are available to the dev middleware.
   const env = loadEnv(mode, process.cwd(), "");
+  // db.js / auth.js read these off process.env — make them available in dev.
+  for (const k of ["DATABASE_URL", "JWT_SECRET"]) {
+    if (env[k] && !process.env[k]) process.env[k] = env[k];
+  }
   return {
     plugins: [react(), apiDevPlugin(env)],
   };

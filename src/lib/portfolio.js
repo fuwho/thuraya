@@ -1,5 +1,6 @@
-// Portfolio holdings + asset-class metadata. localStorage seam (DB-ready).
+// Portfolio holdings + asset-class metadata. Syncs when signed in.
 import { uid } from "./treasury";
+import { scheduleSync } from "./sync";
 
 export { uid };
 
@@ -46,6 +47,7 @@ export function getHoldings() {
 
 export function saveHoldings(holdings) {
   localStorage.setItem(KEY, JSON.stringify(holdings));
+  scheduleSync();
 }
 
 export function resetHoldings() {
